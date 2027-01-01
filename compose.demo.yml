@@ -48,14 +48,13 @@ x-prisma-start: &prisma-start
   ["sh", "-c", "npx --yes prisma@5.22.0 db push --skip-generate && node dist/app/server.js"]
 
 # One merged image runs both games (microservice-quizz/src/Dockerfile); GAME_TYPE
-# selects the game and both games share the quiz database (quiz-db): the word-pass
-# rows were copied into it (data-merge runbook E in PLAN-FUSION-GAMES.md). The image
-# has no schema-sync CMD of its own, so the compose file runs it explicitly. This
-# compose quiz database was built with `db push` and has no `_prisma_migrations`
-# history, so `migrate deploy` would fail with P3005 here: both services keep
-# `db push`, a no-op on an identical schema. The word-pass database service and its
-# `wordpass_db_data` volume were retired; `up -d --remove-orphans` drops the old
-# container and `docker volume rm` the old volume.
+# selects the game and both games share the quiz database (quiz-db); no rows were
+# moved from the former word-pass database. The compose file runs the schema sync
+# itself, so it does not depend on the image CMD. The quiz database here is built
+# with `db push` and has no `_prisma_migrations` history, so `migrate deploy` would
+# fail with P3005: both services use `db push`. The word-pass database service and
+# its `wordpass_db_data` volume are no longer defined; `up -d --remove-orphans`
+# drops the old container and `docker volume rm` the old volume.
 x-games-api: &games-api
   image: axiomnode-demo/microservice-games:local
   command:
